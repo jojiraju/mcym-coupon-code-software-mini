@@ -453,8 +453,9 @@ function CouponsList({ coupons, setCoupons, toast, setActiveView }) {
               <FiDownloadCloud size={16} style={{ color: '#3b82f6' }} /> {isZipping ? 'Zipping...' : 'Download Coupons'}
             </button>
             <select className="btn action-btn header-btn" value={perPage} onChange={(e) => setPerPage(Number(e.target.value))} disabled={isMakingPdf} aria-label="Coupons per A4 page">
-              <option value={10}>10 per A4</option>
-              <option value={20}>20 per A4</option>
+              <option value={10}>2 in a row (10 per A4)</option>
+              <option value={15}>3 in a row (15 per A4)</option>
+              <option value={20}>4 in a row (20 per A4)</option>
             </select>
             <button className="btn action-btn header-btn" onClick={handleDownloadA4} disabled={isMakingPdf} title="Download A4 sheets as PDF">
               <FiDownload size={16} style={{ color: 'var(--red)' }} /> {isMakingPdf ? 'Preparing...' : 'A4 PDF'}

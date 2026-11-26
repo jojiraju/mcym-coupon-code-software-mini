@@ -1,13 +1,13 @@
-// A4 portrait, in millimetres
-const PAGE_W = 210;
-const PAGE_H = 297;
+// Millimetres
 const MARGIN = 5;
 const GAP = 2;
 const COUPON_RATIO = 1050 / 420;
 
+// Wider rows go on landscape A4 so the coupons stay readable
 const LAYOUTS = {
-  10: { cols: 2, rows: 5 },
-  20: { cols: 2, rows: 10 }
+  10: { cols: 2, rows: 5, orientation: 'portrait' },
+  15: { cols: 3, rows: 5, orientation: 'landscape' },
+  20: { cols: 4, rows: 5, orientation: 'landscape' }
 };
 
 // The coupon artwork has transparent notches, which would turn black in a JPEG
@@ -29,18 +29,20 @@ const toJpeg = (dataUrl) => new Promise((resolve, reject) => {
 
 export async function downloadCouponSheets(coupons, perPage, renderCoupon) {
   const { jsPDF } = await import('jspdf');
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
-  const { cols, rows } = LAYOUTS[perPage];
+  const { cols, rows, orientation } = LAYOUTS[perPage];
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation });
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
 
   // Largest coupon that fits one grid cell without distortion
-  const cellW = (PAGE_W - MARGIN * 2 - GAP * (cols - 1)) / cols;
-  const cellH = (PAGE_H - MARGIN * 2 - GAP * (rows - 1)) / rows;
+  const cellW = (pageW - MARGIN * 2 - GAP * (cols - 1)) / cols;
+  const cellH = (pageH - MARGIN * 2 - GAP * (rows - 1)) / rows;
   const w = Math.min(cellW, cellH * COUPON_RATIO);
   const h = w / COUPON_RATIO;
 
   // Centre the whole grid on the page
-  const left = (PAGE_W - w * cols - GAP * (cols - 1)) / 2;
-  const top = (PAGE_H - h * rows - GAP * (rows - 1)) / 2;
+  const left = (pageW - w * cols - GAP * (cols - 1)) / 2;
+  const top = (pageH - h * rows - GAP * (rows - 1)) / 2;
 
   for (let i = 0; i < coupons.length; i++) {
     const slot = i % perPage;
