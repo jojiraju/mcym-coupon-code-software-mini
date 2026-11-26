@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { BiSearch } from 'react-icons/bi';
 import { FiDownload, FiTrash2, FiPlus, FiFileText, FiArchive, FiDownloadCloud, FiX, FiAlertCircle } from 'react-icons/fi';
 import DataTable from 'react-data-table-component';
+import { downloadCouponSheets } from '../utils/couponSheet';
 
 const generateCouponDataURL = async (c) => {
   const W = 1050, H = 420;
@@ -225,6 +226,25 @@ function CouponsList({ coupons, setCoupons, toast, setActiveView }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [isZipping, setIsZipping] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [perPage, setPerPage] = useState(10);
+  const [isMakingPdf, setIsMakingPdf] = useState(false);
+
+  const handleDownloadA4 = async () => {
+    if (!coupons.length) return toast.error("There are no coupons to download.");
+    setIsMakingPdf(true);
+    toast("Generating A4 PDF... Please wait.");
+
+    try {
+      const sorted = [...coupons].sort((a, b) => a.number - b.number);
+      await downloadCouponSheets(sorted, perPage, generateCouponDataURL);
+      toast.success("A4 PDF downloaded successfully!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Error generating A4 PDF.");
+    } finally {
+      setIsMakingPdf(false);
+    }
+  };
 
   const handleSearch = (e) => {
     setSearch(e.target.value);
@@ -431,6 +451,13 @@ function CouponsList({ coupons, setCoupons, toast, setActiveView }) {
             </button>
             <button className="btn action-btn header-btn" onClick={handleDownloadAllAsZip} disabled={isZipping} title="Download All Images">
               <FiDownloadCloud size={16} style={{ color: '#3b82f6' }} /> {isZipping ? 'Zipping...' : 'Download Coupons'}
+            </button>
+            <select className="btn action-btn header-btn" value={perPage} onChange={(e) => setPerPage(Number(e.target.value))} disabled={isMakingPdf} aria-label="Coupons per A4 page">
+              <option value={10}>10 per A4</option>
+              <option value={20}>20 per A4</option>
+            </select>
+            <button className="btn action-btn header-btn" onClick={handleDownloadA4} disabled={isMakingPdf} title="Download A4 sheets as PDF">
+              <FiDownload size={16} style={{ color: 'var(--red)' }} /> {isMakingPdf ? 'Preparing...' : 'A4 PDF'}
             </button>
             <button className="btn primary header-btn" onClick={() => setActiveView('create')} style={{ width: 'auto' }}>
               <FiPlus size={16} /> Register
